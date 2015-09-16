@@ -14,7 +14,43 @@ You should request an [APNS](https://developer.apple.com/library/ios/technotes/t
 
 # Whitelist Tokens
 
-You should request Whitelist tokens and exchange those with peers that a user communicates with. A good time to do this might be during the initialization of a "conversation" view with a peer. The Whitelist token should be sent and received transparently to the user.
+You should request batches of Whitelist tokens from the server and distribute them to users you trust to send you push messages. A good time to do this might be during the initialization of a "conversation" view with a peer. Whitelist tokens should be sent and received automatically without any user interaction.
+
+They should be exchanged via an end-to-end secure channel, such as a specially defined OTR TLV when you enter an OTR session. The token exchange process should also include information about the REST API endpoint, so the receiver knows where the POST your token.
+
+These tokens can also be used in conjunction with the XEP-0357 push notifications XMPP extension, but we will focus on that in a future document.
+
+#### OTR TLV
+
+We have chosen the following OTR TLVs for exchange of Whitelist token data:
+
+`0x01A4` = Whitelist token exchange
+
+#### JSON Whitelist Token Exchange
+
+```json
+{
+	"endpoint": "https://push.chatsecure.org/api/v1/message",
+	"tokens": ["1daf13e01982d3029cf09ae3d027a62923f0f2b6"],
+	"extra_data": "anything goes!"
+}
+```
+
+### Whitelist Token Exchange Flow
+
+Sender:
+
+1. Request batch of tokens from server.
+2. Establish OTR session with a friend.
+3. Create JSON containing one or more whitelist tokens.
+4. Send the JSON data blob inside an OTR TLV (type=`0x01A4`)
+
+Receiver:
+
+1. Establish OTR session with friend.
+2. Receive JSON blob within OTR TLV (type=`0x01A4`)
+3. Extract whitelist `tokens` and `endpoint` from JSON blob, save them locally, associated with your friend.
+4. When desired, send a push to your friend by POSTing a `token` to the designated `endpoint`.
 
 # Push Messages
 
