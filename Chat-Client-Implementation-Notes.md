@@ -32,6 +32,7 @@ We have chosen the following OTR TLVs for exchange of Whitelist token data:
 {
 	"endpoint": "https://push.chatsecure.org/api/v1/message",
 	"tokens": ["1daf13e01982d3029cf09ae3d027a62923f0f2b6"],
+        "date_expires": ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z"],
 	"extra_data": "anything goes!"
 }
 ```
